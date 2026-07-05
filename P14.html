@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pengelolaan Data Mahasiswa P14</title>
+    <style>
+        :root {
+            --primary-color: #4F46E5;
+            --hover-color: #4338CA;
+            --danger-color: #EF4444;
+            --bg-color: #F3F4F6;
+            --card-bg: #FFFFFF;
+            --text-main: #1F2937;
+            --border-color: #E5E7EB;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-control {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        input {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--primary-color);
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--hover-color);
+        }
+
+        .btn-edit {
+            background-color: #F59E0B;
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+        }
+
+        .btn-edit:hover {
+            background-color: #D97706;
+        }
+
+        .btn-delete {
+            background-color: var(--danger-color);
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+            margin-left: 0.5rem;
+        }
+
+        .btn-delete:hover {
+            background-color: #DC2626;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th,
+        td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: #F9FAFB;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: #F9FAFB;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #6B7280;
+            font-style: italic;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>Sistem Informasi Mahasiswa</h1>
+        </div>
+
+        <!-- Form Input Data -->
+        <div class="card">
+            <form id="formMahasiswa">
+                <div class="form-group">
+                    <div class="input-control">
+                        <label for="nim">NIM</label>
+                        <input type="text" id="nim" placeholder="Masukkan NIM" required>
+                    </div>
+                    <div class="input-control">
+                        <label for="nama">Nama Lengkap</label>
+                        <input type="text" id="nama" placeholder="Masukkan Nama" required>
+                    </div>
+                    <div class="input-control">
+                        <label for="jurusan">Jurusan</label>
+                        <input type="text" id="jurusan" placeholder="Contoh: Teknik Informatika" required>
+                    </div>
+                    <div class="input-control">
+                        <label for="fakultas">Fakultas</label>
+                        <input type="text" id="fakultas" placeholder="Contoh: Ilmu Komputer" required>
+                    </div>
+                </div>
+                <button type="submit" id="btnSubmit">Simpan Data</button>
+                <button type="button" id="btnCancel"
+                    style="display: none; background-color: #6B7280; margin-left: 1rem;">Batal</button>
+            </form>
+        </div>
+
+        <!-- Tabel Data -->
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>NIM</th>
+                        <th>Nama Lengkap</th>
+                        <th>Jurusan</th>
+                        <th>Fakultas</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Data akan di-render di sini oleh JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Inisialisasi state
+        let mahasiswaList = JSON.parse(localStorage.getItem('data_mahasiswa')) || [];
+        let editIndex = -1;
+
+        // Element references
+        const form = document.getElementById('formMahasiswa');
+        const tbody = document.getElementById('tableBody');
+        const btnSubmit = document.getElementById('btnSubmit');
+        const btnCancel = document.getElementById('btnCancel');
+
+        // Render tabel saat pertama kali load
+        renderTable();
+
+        // Event listener untuk submit form (Create & Update)
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            // Ambil nilai dari input
+            const nim = document.getElementById('nim').value.trim();
+            const nama = document.getElementById('nama').value.trim();
+            const jurusan = document.getElementById('jurusan').value.trim();
+            const fakultas = document.getElementById('fakultas').value.trim();
+
+            const dataBaru = { nim, nama, jurusan, fakultas };
+
+            if (editIndex === -1) {
+                // Mode Tambah Data
+                // Cek apakah NIM sudah ada
+                const isNimExist = mahasiswaList.some(mhs => mhs.nim === nim);
+                if (isNimExist) {
+                    alert('NIM sudah terdaftar! Silakan gunakan NIM lain.');
+                    return;
+                }
+                mahasiswaList.push(dataBaru);
+            } else {
+                // Mode Edit Data
+                mahasiswaList[editIndex] = dataBaru;
+                resetFormMode();
+            }
+
+            // Simpan ke localStorage dan render ulang
+            simpanData();
+            form.reset();
+            renderTable();
+        });
+
+        // Event listener untuk tombol batal edit
+        btnCancel.addEventListener('click', function () {
+            form.reset();
+            resetFormMode();
+        });
+
+        // Fungsi Render Tabel (Read)
+        function renderTable() {
+            tbody.innerHTML = '';
+
+            if (mahasiswaList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Belum ada data mahasiswa yang terdaftar.</td></tr>`;
+                return;
+            }
+
+            mahasiswaList.forEach((mhs, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                <td>${mhs.nim}</td>
+                <td>${mhs.nama}</td>
+                <td>${mhs.jurusan}</td>
+                <td>${mhs.fakultas}</td>
+                <td>
+                    <button class="btn-edit" onclick="editData(${index})">Edit</button>
+                    <button class="btn-delete" onclick="hapusData(${index})">Hapus</button>
+                </td>
+            `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Fungsi Edit Data (Update)
+        window.editData = function (index) {
+            const mhs = mahasiswaList[index];
+
+            // Isi form dengan data yang akan diedit
+            document.getElementById('nim').value = mhs.nim;
+            document.getElementById('nama').value = mhs.nama;
+            document.getElementById('jurusan').value = mhs.jurusan;
+            document.getElementById('fakultas').value = mhs.fakultas;
+
+            // Ubah mode ke edit
+            editIndex = index;
+            btnSubmit.innerText = 'Update Data';
+            btnSubmit.style.backgroundColor = '#F59E0B'; // Warna warning
+            btnCancel.style.display = 'inline-block';
+        }
+
+        // Fungsi Hapus Data (Delete)
+        window.hapusData = function (index) {
+            const konfirmasi = confirm(`Yakin ingin menghapus data mahasiswa bernama ${mahasiswaList[index].nama}?`);
+            if (konfirmasi) {
+                mahasiswaList.splice(index, 1);
+                simpanData();
+                renderTable();
+
+                // Jika sedang mengedit data yang dihapus, reset form
+                if (editIndex === index) {
+                    form.reset();
+                    resetFormMode();
+                }
+            }
+        }
+
+        // Fungsi helper untuk menyimpan ke localStorage
+        function simpanData() {
+            localStorage.setItem('data_mahasiswa', JSON.stringify(mahasiswaList));
+        }
+
+        // Fungsi helper untuk mengembalikan form ke mode awal (tambah data)
+        function resetFormMode() {
+            editIndex = -1;
+            btnSubmit.innerText = 'Simpan Data';
+            btnSubmit.style.backgroundColor = 'var(--primary-color)';
+            btnCancel.style.display = 'none';
+        }
+    </script>
+
+</body>
+
+</html>
