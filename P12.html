@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nilai Mahasiswa IT</title>
+</head>
+
+<body>
+
+    <h1>Tugas Pemrograman Web P12</h1>
+
+    <script>
+
+        // =========================
+        // VARIABEL
+        // =========================
+
+        let nama1 = "Fahri";
+        let tugas1 = 85;
+        let uts1 = 80;
+        let uas1 = 90;
+
+        let nama2 = "Petonk";
+        let tugas2 = 75;
+        let uts2 = 70;
+        let uas2 = 65;
+
+        // =========================
+        // OPERATOR ARITMATIKA
+        // =========================
+
+        let rata1 = (tugas1 + uts1 + uas1) / 3;
+        let rata2 = (tugas2 + uts2 + uas2) / 3;
+
+        // =========================
+        // OPERATOR PENUGASAN
+        // =========================
+
+        rata1 += 5;
+        rata2 += 5;
+
+        // =========================
+        // OPERATOR PEMBANDING
+        // =========================
+
+        let status1 = rata1 >= 75 ? "LULUS" : "TIDAK LULUS";
+        let status2 = rata2 >= 75 ? "LULUS" : "TIDAK LULUS";
+
+        let perbandingan = rata1 > rata2
+            ? nama1 + " nilainya lebih tinggi dari " + nama2
+            : nama2 + " nilainya lebih tinggi dari " + nama1;
+
+        // =========================
+        // OUTPUT CONSOLE LOG
+        // =========================
+
+        console.log("===== DATA MAHASISWA IT =====");
+
+        console.log("Nama:", nama1);
+        console.log("Nilai Tugas:", tugas1);
+        console.log("Nilai UTS:", uts1);
+        console.log("Nilai UAS:", uas1);
+        console.log("Rata-rata:", rata1);
+        console.log("Status:", status1);
+
+        console.log("----------------------");
+
+        console.log("Nama:", nama2);
+        console.log("Nilai Tugas:", tugas2);
+        console.log("Nilai UTS:", uts2);
+        console.log("Nilai UAS:", uas2);
+        console.log("Rata-rata:", rata2);
+        console.log("Status:", status2);
+
+        console.log("----------------------");
+
+        console.log("Hasil Perbandingan:");
+        console.log(perbandingan);
+
+    </script>
+
+</body>
+
+</html>
