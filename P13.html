@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Kasir Multi-Menu Cafe</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>☕ Cafe Dashboard & Kasir (Multi-Item)</h2>
+        <p class="subtitle">Tugas Pemrograman JavaScript - Pemilihan & Fungsi Kompleks</p>
+        <hr>
+
+        <div class="card">
+            <h3>1. Pilih Menu (Bisa Lebih dari Satu)</h3>
+
+            <div class="menu-list">
+                <div class="menu-item">
+                    <label>
+                        <input type="checkbox" name="menu_pilihan" value="kopi">
+                        Kopi Susu Gula Aren (Rp 20.000)
+                    </label>
+                    <input type="number" id="qty_kopi" class="qty-input" min="1" value="1" placeholder="Qty">
+                </div>
+
+                <div class="menu-item">
+                    <label>
+                        <input type="checkbox" name="menu_pilihan" value="croissant">
+                        Butter Croissant (Rp 25.000)
+                    </label>
+                    <input type="number" id="qty_croissant" class="qty-input" min="1" value="1" placeholder="Qty">
+                </div>
+
+                <div class="menu-item">
+                    <label>
+                        <input type="checkbox" name="menu_pilihan" value="matcha">
+                        Matcha Latte (Rp 28.000)
+                    </label>
+                    <input type="number" id="qty_matcha" class="qty-input" min="1" value="1" placeholder="Qty">
+                </div>
+
+                <div class="menu-item">
+                    <label>
+                        <input type="checkbox" name="menu_pilihan" value="air_mineral">
+                        Air Mineral (Rp 5.000)
+                    </label>
+                    <input type="number" id="qty_air_mineral" class="qty-input" min="1" value="1" placeholder="Qty">
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 20px;">
+                <label for="voucher">Kode Voucher (Opsional):</label>
+                <select id="voucher">
+                    <option value="">-- Tanpa Voucher --</option>
+                    <option value="DISKON10">DISKON10 (Potongan 10%)</option>
+                    <option value="HEMAT25">HEMAT25 (Potongan 25% - Min. Belanja Rp 40rb)</option>
+                    <option value="MAKANGRATIS">MAKANGRATIS (Maks. Potongan Rp 5rb jika belanja > Rp 25rb)</option>
+                </select>
+            </div>
+
+            <button onclick="prosesTransaksi()">Hitung Total Belanja</button>
+        </div>
+
+        <div class="card output-card" id="output-box" style="display: none;">
+            <h3>📋 Resi Pembayaran</h3>
+            <div id="detail-transaksi"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
