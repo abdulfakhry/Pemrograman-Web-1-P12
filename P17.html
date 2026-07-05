@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game OOP JavaScript P17</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        #game-board {
+            width: 600px;
+            height: 400px;
+            background-color: #ecf0f1;
+            margin: 20px auto;
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            cursor: crosshair;
+        }
+
+        .target {
+            position: absolute;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .target:active {
+            transform: scale(0.8);
+        }
+
+        /* Style untuk Target Biasa */
+        .normal-target {
+            width: 50px;
+            height: 50px;
+            background-color: #3498db;
+        }
+
+        /* Style untuk Target Spesial */
+        .special-target {
+            width: 30px;
+            height: 30px;
+            background-color: #e74c3c;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.2);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Game "Catch the Target"</h1>
+    <h2>Skor: <span id="score">0</span></h2>
+    <button id="start-btn">Mulai Game</button>
+
+    <div id="game-board"></div>
+
+    <script>
+        // ==========================================
+        // 1. CLASS (Base Class)
+        // ==========================================
+        class Target {
+            constructor(boardElement) {
+                this.board = boardElement;
+                this.element = document.createElement('div');
+                this.element.classList.add('target');
+
+                // Menentukan posisi acak di dalam papan game
+                this.x = Math.random() * (this.board.clientWidth - 50);
+                this.y = Math.random() * (this.board.clientHeight - 50);
+
+                this.element.style.left = `${this.x}px`;
+                this.element.style.top = `${this.y}px`;
+
+                // Event listener saat diklik
+                this.element.addEventListener('click', () => this.onClick());
+            }
+
+            // Method untuk memunculkan target ke layar
+            render() {
+                this.board.appendChild(this.element);
+            }
+
+            // Method yang akan dioverride oleh child class
+            onClick() {
+                this.element.remove();
+            }
+        }
+
+        // ==========================================
+        // 2. INHERITANCE (Child Classes)
+        // ==========================================
+
+        // Target Biasa: Poin 10, ukuran normal, warna biru
+        class NormalTarget extends Target {
+            constructor(boardElement, gameInstance) {
+                super(boardElement); // Memanggil constructor class induk (Target)
+                this.game = gameInstance;
+                this.points = 10;
+                this.element.classList.add('normal-target');
+
+                // Hilang otomatis dalam 2 detik
+                this.timer = setTimeout(() => this.element.remove(), 2000);
+            }
+
+            // Override method onClick
+            onClick() {
+                clearTimeout(this.timer);
+                this.game.addScore(this.points);
+                super.onClick(); // Memanggil method hapus dari class induk
+            }
+        }
+
+        // Target Spesial: Poin 50, ukuran kecil, warna merah, bergerak cepat
+        class SpecialTarget extends Target {
+            constructor(boardElement, gameInstance) {
+                super(boardElement);
+                this.game = gameInstance;
+                this.points = 50;
+                this.element.classList.add('special-target');
+
+                // Hilang otomatis lebih cepat (1 detik)
+                this.timer = setTimeout(() => this.element.remove(), 1000);
+            }
+
+            onClick() {
+                clearTimeout(this.timer);
+                this.game.addScore(this.points);
+                super.onClick();
+            }
+        }
+
+        // ==========================================
+        // 3. CLASS (Game Controller)
+        // ==========================================
+        class Game {
+            constructor() {
+                this.score = 0;
+                this.board = document.getElementById('game-board');
+                this.scoreDisplay = document.getElementById('score');
+                this.startBtn = document.getElementById('start-btn');
+                this.gameInterval = null;
+
+                // Bind event listener
+                this.startBtn.addEventListener('click', () => this.start());
+            }
+
+            start() {
+                this.score = 0;
+                this.updateScoreDisplay();
+                this.board.innerHTML = ''; // Bersihkan papan
+                this.startBtn.disabled = true;
+
+                // Munculkan target setiap 800ms
+                this.gameInterval = setInterval(() => {
+                    this.spawnTarget();
+                }, 800);
+
+                // Hentikan game setelah 15 detik
+                setTimeout(() => {
+                    this.stop();
+                }, 15000);
+            }
+
+            spawnTarget() {
+                // Peluang 20% muncul Target Spesial, 80% Target Biasa
+                const isSpecial = Math.random() < 0.2;
+                let newTarget;
+
+                if (isSpecial) {
+                    newTarget = new SpecialTarget(this.board, this);
+                } else {
+                    newTarget = new NormalTarget(this.board, this);
+                }
+
+                newTarget.render();
+            }
+
+            addScore(points) {
+                this.score += points;
+                this.updateScoreDisplay();
+            }
+
+            updateScoreDisplay() {
+                this.scoreDisplay.innerText = this.score;
+            }
+
+            stop() {
+                clearInterval(this.gameInterval);
+                this.board.innerHTML = `<h3>Game Over! Skor Akhir: ${this.score}</h3>`;
+                this.startBtn.disabled = false;
+                this.startBtn.innerText = "Main Lagi";
+            }
+        }
+
+        // Inisialisasi Game
+        const myGame = new Game();
+    </script>
+</body>
+
+</html>
